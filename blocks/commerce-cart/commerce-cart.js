@@ -39,6 +39,10 @@ import {
   getProductLink,
   renderCartItemPromotions,
 } from '../../scripts/commerce.js';
+import {
+  createFreeShippingNotification,
+  updateFreeShippingNotification,
+} from './free-shipping.js';
 
 export default async function decorate(block) {
   // Configuration
@@ -82,6 +86,8 @@ export default async function decorate(block) {
   const $wrapper = fragment.querySelector('.cart__wrapper');
   const $notification = fragment.querySelector('.cart__notification');
   const $list = fragment.querySelector('.cart__list');
+  const $freeShipping = createFreeShippingNotification();
+  $list.parentElement.insertBefore($freeShipping, $list);
   const $summary = fragment.querySelector('.cart__order-summary');
   const $emptyCart = fragment.querySelector('.cart__empty-cart');
   const $giftOptions = fragment.querySelector('.cart__gift-options');
@@ -305,6 +311,7 @@ export default async function decorate(block) {
   events.on(
     'cart/data',
     (cartData) => {
+      updateFreeShippingNotification($freeShipping, cartData);
       toggleEmptyCart(isCartEmpty(cartData));
 
       const isEmpty = !cartData || cartData.totalQuantity < 1;

@@ -330,7 +330,29 @@ export const renderBillToShippingAddress = async (container) => renderContainer(
  */
 export const renderShippingMethods = async (container) => renderContainer(
   CONTAINERS.SHIPPING_METHODS,
-  async () => CheckoutProvider.render(ShippingMethods)(container),
+  async () => {
+    const checkoutData = events.lastPayload('checkout/updated')
+      ?? events.lastPayload('checkout/initialized');
+    let selectedShippingMethod = checkoutData?.shippingAddresses?.[0]?.selectedShippingMethod;
+
+    const refreshCartOnShippingChange = (data) => {
+      const nextShippingMethod = data?.shippingAddresses?.[0]?.selectedShippingMethod;
+      if (
+        selectedShippingMethod?.code === nextShippingMethod?.code
+        && selectedShippingMethod?.carrier.code === nextShippingMethod?.carrier.code
+      ) return;
+
+      selectedShippingMethod = nextShippingMethod;
+      cartApi.refreshCart().catch((error) => {
+        console.error('Unable to refresh the order summary after a shipping method change:', error);
+      });
+    };
+
+    events.on('checkout/initialized', refreshCartOnShippingChange);
+    events.on('checkout/updated', refreshCartOnShippingChange);
+
+    return CheckoutProvider.render(ShippingMethods)(container);
+  },
 );
 
 /**

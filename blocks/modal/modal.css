@@ -8,7 +8,10 @@ body.modal-open {
     overscroll-behavior: none;
     border: var(--shape-border-width-1) solid var(--color-neutral-400);
     border-radius: var(--dialog-border-radius);
-    width: 100vw;
+    box-sizing: border-box;
+    width: calc(100vw - 2rem);
+    max-width: 700px;
+    max-height: calc(100dvh - 2rem);
 }
 
 .modal dialog .modal-content {
@@ -72,7 +75,6 @@ body.modal-open {
 @media (min-width: 600px) {
     .modal dialog {
         width: 80vw;
-        max-width: 700px;
     }
 
     .modal dialog .modal-content {

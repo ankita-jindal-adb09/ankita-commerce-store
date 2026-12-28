@@ -4,7 +4,7 @@ main > .section .carousel-wrapper {
 }
 
 .carousel-container h2, .carousel-container p {
-    padding: 0 var(--spacing-xxlarge);
+    padding: 0 clamp(1.6rem, 8vw, var(--spacing-xxlarge));
     text-align: center;
 }
 
@@ -24,7 +24,7 @@ main > .section .carousel-wrapper {
     scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
     overflow: scroll clip;
-    height: 40vw;
+    height: clamp(28rem, 40vw, 60rem);
 }
 
 .carousel .carousel-slides::-webkit-scrollbar {
@@ -40,7 +40,7 @@ main > .section .carousel-wrapper {
     justify-content: center;
     position: relative;
     width: 100%;
-    min-height: min(50vw, calc(100dvh - var(--header-height)));
+    min-height: 100%;
 }
 
 .carousel .carousel-slide:has(.carousel-slide-content[data-align='center']) {
@@ -64,7 +64,7 @@ main > .section .carousel-wrapper {
 
 .carousel .carousel-slide .carousel-slide-content {
     z-index: 1;
-    margin: 68px;
+    margin: clamp(1.6rem, 6vw, 6.8rem);
     padding: var(--spacing-small);
     color: white;
     background-color: rgb(19 19 19 / 75%);
@@ -163,7 +163,7 @@ main > .section .carousel-wrapper {
     .carousel .carousel-slide .carousel-slide-content {
         --slide-content-width: calc((100% - 184px) / 2);
 
-        margin: 92px;
+        margin: clamp(3.2rem, 8vw, 9.2rem);
     }
 
     .carousel .carousel-slide .carousel-slide-content[data-align='justify'] {
