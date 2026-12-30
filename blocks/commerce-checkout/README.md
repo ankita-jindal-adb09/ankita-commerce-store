@@ -54,6 +54,8 @@ No localStorage keys are used by this block. -->
 5. **Order Placement**: Users can place orders with comprehensive form validation and payment processing
 6. **Error Handling**: Block shows appropriate error states and recovery options for various failure scenarios
 
+Order confirmation UI is loaded on demand after `order/placed` so checkout keeps initial payload lighter.
+
 ### Error Handling
 
 - **Form Validation Errors**: Individual form validation with scroll-to-error functionality

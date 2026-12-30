@@ -8,7 +8,6 @@
 // Checkout Dropin
 import * as checkoutApi from '@dropins/storefront-checkout/api.js';
 import BillToShippingAddress from '@dropins/storefront-checkout/containers/BillToShippingAddress.js';
-import EstimateShipping from '@dropins/storefront-checkout/containers/EstimateShipping.js';
 import LoginForm from '@dropins/storefront-checkout/containers/LoginForm.js';
 import MergedCartBanner from '@dropins/storefront-checkout/containers/MergedCartBanner.js';
 import OutOfStock from '@dropins/storefront-checkout/containers/OutOfStock.js';
@@ -339,7 +338,7 @@ export const renderShippingMethods = async (container) => renderContainer(
       const nextShippingMethod = data?.shippingAddresses?.[0]?.selectedShippingMethod;
       if (
         selectedShippingMethod?.code === nextShippingMethod?.code
-        && selectedShippingMethod?.carrier.code === nextShippingMethod?.carrier.code
+        && selectedShippingMethod?.carrier?.code === nextShippingMethod?.carrier.code
       ) return;
 
       selectedShippingMethod = nextShippingMethod;
@@ -423,9 +422,85 @@ export const renderTermsAndConditions = async (container) => renderContainer(
  * @returns {void}
  */
 export const renderEstimateShipping = (ctx) => {
-  const estimateShippingForm = document.createElement('div');
-  CheckoutProvider.render(EstimateShipping)(estimateShippingForm);
-  ctx.appendChild(estimateShippingForm);
+  const shippingRow = document.createElement('div');
+  shippingRow.className = 'checkout-estimated-shipping';
+
+  const label = document.createElement('span');
+  label.className = 'checkout-estimated-shipping__label';
+  label.textContent = 'Estimated Shipping';
+
+  const price = document.createElement('span');
+  price.className = 'checkout-estimated-shipping__price';
+
+  const formatPrice = (amount, currency) => new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+  }).format(amount);
+
+  const getShippingAmount = () => {
+    const checkoutData = events.lastPayload('checkout/updated')
+      ?? events.lastPayload('checkout/initialized');
+    const selectedShippingMethod = checkoutData?.shippingAddresses?.[0]?.selectedShippingMethod;
+
+    if (selectedShippingMethod?.amount?.currency) {
+      return {
+        amount: Number(selectedShippingMethod.amount.value) || 0,
+        currency: selectedShippingMethod.amount.currency,
+      };
+    }
+
+    const cartData = events.lastPayload('cart/data')
+      ?? events.lastPayload('cart/initialized');
+    if (cartData?.totalShipping?.currency) {
+      return {
+        amount: Number(cartData.totalShipping.value) || 0,
+        currency: cartData.totalShipping.currency,
+      };
+    }
+
+    if (cartData?.subtotal?.excludingTax?.currency) {
+      const grandTotal = Number(cartData?.total?.includingTax?.value);
+      const subtotalExcludingTax = Number(cartData?.subtotal?.excludingTax?.value);
+      const totalTax = Number(cartData?.totalTax?.value) || 0;
+      const totalDiscount = Array.isArray(cartData?.appliedDiscounts)
+        ? cartData.appliedDiscounts.reduce(
+          (sum, discount) => sum + (Number(discount?.amount?.value) || 0),
+          0,
+        )
+        : 0;
+      const derivedShipping = Number.isFinite(grandTotal) && Number.isFinite(subtotalExcludingTax)
+        ? Math.max(grandTotal - subtotalExcludingTax - totalTax + totalDiscount, 0)
+        : 0;
+
+      return {
+        amount: Number(derivedShipping.toFixed(2)),
+        currency: cartData.subtotal.excludingTax.currency,
+      };
+    }
+
+    return null;
+  };
+
+  const updateShippingRow = () => {
+    const shippingAmount = getShippingAmount();
+
+    if (!shippingAmount?.currency) {
+      shippingRow.style.display = 'none';
+      return;
+    }
+
+    shippingRow.style.display = 'flex';
+    price.textContent = formatPrice(shippingAmount.amount, shippingAmount.currency);
+  };
+
+  shippingRow.append(label, price);
+  updateShippingRow();
+
+  events.on('checkout/initialized', updateShippingRow, { eager: true });
+  events.on('checkout/updated', updateShippingRow);
+  events.on('cart/data', updateShippingRow);
+
+  ctx.appendChild(shippingRow);
 };
 
 /**

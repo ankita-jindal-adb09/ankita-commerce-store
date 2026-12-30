@@ -85,9 +85,13 @@
 /* Hide blocks with empty divs */
 .checkout__out-of-stock:has(> :empty),
 .checkout__merged-cart-banner:has(> :empty),
-.checkout__delivery:has(> div:first-child:empty),
 .checkout__bill-to-shipping:has(> :empty),
 .checkout__gift-options:has(.cart-gift-options-view--readonly:empty) {
+    display: none;
+}
+
+/* Keep shipping details visible unless the delivery container is actually empty */
+.checkout__delivery:has(> :only-child:empty) {
     display: none;
 }
 
@@ -155,6 +159,25 @@
 
 .cart-coupons__accordion {
     margin-top: var(--spacing-xsmall);
+}
+
+.checkout-estimated-shipping {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: var(--spacing-small) 0;
+}
+
+.checkout-estimated-shipping__label {
+    font: var(--type-body-2-default-font);
+    letter-spacing: var(--type-body-2-default-letter-spacing);
+    color: var(--color-neutral-700);
+}
+
+.checkout-estimated-shipping__price {
+    font: var(--type-body-2-strong-font);
+    letter-spacing: var(--type-body-2-strong-letter-spacing);
+    color: var(--color-neutral-800);
 }
 
 /* temporary fix to hide the default cart heading */
