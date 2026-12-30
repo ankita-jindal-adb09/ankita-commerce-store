@@ -438,6 +438,26 @@ export const renderEstimateShipping = (ctx) => {
   }).format(amount);
 
   const getShippingAmount = () => {
+    const shippingEstimate = events.lastPayload('shipping/estimate');
+    const estimatedMethod = shippingEstimate?.success
+      ? shippingEstimate?.shippingMethod
+      : null;
+    if (estimatedMethod?.amount?.currency) {
+      return {
+        amount: Number(estimatedMethod.amount.value) || 0,
+        currency: estimatedMethod.amount.currency,
+      };
+    }
+
+    const checkoutValues = events.lastPayload('checkout/values');
+    const selectedFromValues = checkoutValues?.selectedShippingMethod;
+    if (selectedFromValues?.amount?.currency) {
+      return {
+        amount: Number(selectedFromValues.amount.value) || 0,
+        currency: selectedFromValues.amount.currency,
+      };
+    }
+
     const checkoutData = events.lastPayload('checkout/updated')
       ?? events.lastPayload('checkout/initialized');
     const selectedShippingMethod = checkoutData?.shippingAddresses?.[0]?.selectedShippingMethod;
@@ -498,6 +518,9 @@ export const renderEstimateShipping = (ctx) => {
 
   events.on('checkout/initialized', updateShippingRow, { eager: true });
   events.on('checkout/updated', updateShippingRow);
+  events.on('checkout/values', updateShippingRow);
+  events.on('shipping/estimate', updateShippingRow, { eager: true });
+  events.on('cart/initialized', updateShippingRow, { eager: true });
   events.on('cart/data', updateShippingRow);
 
   ctx.appendChild(shippingRow);
