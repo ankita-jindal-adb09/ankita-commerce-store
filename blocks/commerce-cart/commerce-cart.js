@@ -87,7 +87,6 @@ export default async function decorate(block) {
   const $notification = fragment.querySelector('.cart__notification');
   const $list = fragment.querySelector('.cart__list');
   const $freeShipping = createFreeShippingNotification();
-  $list.parentElement.insertBefore($freeShipping, $list);
   const $summary = fragment.querySelector('.cart__order-summary');
   const $emptyCart = fragment.querySelector('.cart__empty-cart');
   const $giftOptions = fragment.querySelector('.cart__gift-options');
@@ -194,6 +193,11 @@ export default async function decorate(block) {
       enableRemoveItem: enableRemoveItem === 'true',
       undo: undo === 'true',
       slots: {
+        Heading: (ctx) => {
+          // Reuse one element so eligibility state survives slot re-renders
+          ctx.prependChild($freeShipping);
+        },
+
         Thumbnail: (ctx) => {
           const { item, defaultImageProps } = ctx;
           const anchorWrapper = document.createElement('a');

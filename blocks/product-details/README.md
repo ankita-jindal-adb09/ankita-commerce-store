@@ -49,6 +49,7 @@ No events are emitted by this block. -->
 3. **Add to Cart**: Users can add products to cart or update existing cart items
 4. **Wishlist Management**: Users can add/remove products from wishlist
 5. **Image Gallery**: Users can view product images in desktop thumbnail or mobile carousel format
+   - Main gallery images use a slot-scoped magnifier in both desktop and mobile views (pointer/finger-follow zoom)
 6. **SEO Optimization**: Meta tags, page title, and JSON-LD structured data are expected to be set by a prerendering solution; the block does not write any SEO metadata at runtime
 
 ### Error Handling

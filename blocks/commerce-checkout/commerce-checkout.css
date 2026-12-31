@@ -20,6 +20,7 @@
 .checkout__aside {
     display: grid;
     gap: var(--spacing-xbig);
+    min-width: 0;
 }
 
 .checkout-header h1 {
@@ -235,6 +236,15 @@
     margin: var(--spacing-small) 0;
 }
 
+.checkout__content,
+.checkout__main {
+    min-width: 0;
+}
+
+.checkout__content img {
+    max-width: 100%;
+}
+
 /* Sign-in modal */
 #modal {
     box-sizing: border-box;
@@ -323,5 +333,15 @@
 
     .checkout__place-order {
         margin-top: 0;
+    }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 1023px) {
+    .checkout__main {
+        grid-column: 1 / span 6;
+    }
+
+    .checkout__aside {
+        grid-column: 7 / span 6;
     }
 }

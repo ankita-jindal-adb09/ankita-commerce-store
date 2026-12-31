@@ -45,6 +45,31 @@
   max-height: unset;;
 }
 
+.product-details__hover-magnifier {
+  display: block;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.product-details__hover-magnifier img {
+  transform-origin: var(--magnifier-x, 50%) var(--magnifier-y, 50%);
+  transition: transform 120ms ease-out;
+}
+
+.product-details__hover-magnifier.is-hovering img {
+  transform: scale(2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-details__hover-magnifier {
+    cursor: zoom-in;
+  }
+
+  .product-details__hover-magnifier.is-hovering {
+    cursor: zoom-out;
+  }
+}
+
 
 .product-details__configuration {
   grid-column: 1 / span 4;

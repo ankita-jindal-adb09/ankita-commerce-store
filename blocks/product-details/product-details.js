@@ -137,9 +137,13 @@ export default async function decorate(block) {
 
     CarouselMainImage: (ctx) => {
       if (ctx.mediaType === 'image') {
+        const wrapper = document.createElement('span');
+        wrapper.classList.add('product-details__hover-magnifier');
         tryRenderAemAssetsImage(ctx, {
           ...imageSlotConfig(ctx),
+          wrapper,
         });
+        attachHoverMagnifier(wrapper);
       }
     },
   };
@@ -435,4 +439,67 @@ function imageSlotConfig(ctx) {
       height: defaultImageProps.height,
     },
   };
+}
+
+/**
+ * Attaches desktop hover magnifier behavior to a rendered image wrapper.
+ * @param {HTMLElement} wrapper
+ */
+function attachHoverMagnifier(wrapper) {
+  const bindImageHandlers = () => {
+    const image = wrapper.querySelector('img');
+    if (!image || image.dataset.magnifierBound === 'true') {
+      return false;
+    }
+
+    image.dataset.magnifierBound = 'true';
+    const updateTransformOrigin = (event) => {
+      const rect = image.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+      wrapper.style.setProperty('--magnifier-x', `${Math.min(100, Math.max(0, x))}%`);
+      wrapper.style.setProperty('--magnifier-y', `${Math.min(100, Math.max(0, y))}%`);
+    };
+
+    const activateMagnifier = () => {
+      wrapper.classList.add('is-hovering');
+    };
+    const deactivateMagnifier = () => {
+      wrapper.classList.remove('is-hovering');
+    };
+
+    wrapper.addEventListener('mouseenter', activateMagnifier);
+    wrapper.addEventListener('mousemove', updateTransformOrigin);
+    wrapper.addEventListener('mouseleave', deactivateMagnifier);
+    wrapper.addEventListener('touchstart', (event) => {
+      activateMagnifier();
+      const touch = event.touches?.[0];
+      if (touch) {
+        updateTransformOrigin(touch);
+      }
+    }, { passive: true });
+    wrapper.addEventListener('touchmove', (event) => {
+      const touch = event.touches?.[0];
+      if (touch) {
+        updateTransformOrigin(touch);
+      }
+    }, { passive: true });
+    wrapper.addEventListener('touchend', deactivateMagnifier, { passive: true });
+    wrapper.addEventListener('touchcancel', deactivateMagnifier, { passive: true });
+    image.addEventListener('dragstart', (event) => {
+      event.preventDefault();
+    });
+    return true;
+  };
+
+  if (bindImageHandlers()) {
+    return;
+  }
+
+  const observer = new MutationObserver(() => {
+    if (bindImageHandlers()) {
+      observer.disconnect();
+    }
+  });
+  observer.observe(wrapper, { childList: true, subtree: true });
 }
